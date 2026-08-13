@@ -47,107 +47,224 @@
   });
 })();
 
-// Getiri hesaplayıcı — Kaynak: piyasadetay.com Gram Altın Arşivi (12.08.2026 itibarıyla)
-var goldYearStart = {
-  2016: 99.84,
-  2017: 131.08,
-  2018: 159.87,
-  2019: 217.94,
-  2020: 290.35,
-  2021: 454.10,
-  2022: 787.82,
-  2023: 1096.07,
-  2024: 1961.23,
-  2025: 2984.38,
-  2026: 6010.50
+// Getiri hesaplayıcı — Kaynak: piyasadetay.com Gram Altın ve Çeyrek Altın Arşivi (13.08.2026 itibarıyla)
+// Not: 2013-2015 gram altın değerleri, piyasadetay'ın kendi belgelediği "1,608 gram çeyrek altın kabulü"
+// yöntemiyle (çeyrek altın / 1,608) türetildi — 2016+ için iki kaynak zaten birebir örtüşüyor (doğrulandı).
+var assetData = {
+  altin: {
+    label: 'Gram Altın',
+    unit: 'TL',
+    unitLabel: 'Tutar (TL)',
+    currentPrice: 6742.90,
+    yearStart: {
+      2013: 89.50, 2014: 85.33, 2015: 89.02, 2016: 99.84, 2017: 131.08,
+      2018: 159.87, 2019: 217.94, 2020: 290.35, 2021: 454.10, 2022: 787.82,
+      2023: 1096.07, 2024: 1961.23, 2025: 2984.38, 2026: 6010.50
+    }
+  },
+  ceyrek: {
+    label: 'Çeyrek Altın',
+    unit: 'adet',
+    unitLabel: 'Adet',
+    currentPrice: 10875.98,
+    yearStart: {
+      2013: 143.91, 2014: 137.21, 2015: 143.14, 2016: 160.55, 2017: 210.77,
+      2018: 257.07, 2019: 350.45, 2020: 466.89, 2021: 730.19, 2022: 1266.82,
+      2023: 1762.48, 2024: 3153.66, 2025: 4798.88, 2026: 9664.88
+    }
+  }
 };
-var goldCurrentPrice = 6775.15; // 12.08.2026 arşiv fiyatı
 
 (function initCalculator() {
-  var assetSelect = document.getElementById('calc-asset');
-  var yearSelect = document.getElementById('calc-year');
-  var amountInput = document.getElementById('calc-amount');
+  var rowsContainer = document.getElementById('calc-rows');
+  var addRowBtn = document.getElementById('calc-add-row');
   var btn = document.getElementById('calc-btn');
   var message = document.getElementById('calc-message');
   var resultBox = document.getElementById('calc-result');
-  var outGrams = document.getElementById('calc-out-grams');
+  var breakdown = document.getElementById('calc-breakdown');
+  var outCost = document.getElementById('calc-out-cost');
   var outValue = document.getElementById('calc-out-value');
   var outProfit = document.getElementById('calc-out-profit');
 
-  if (!yearSelect || !btn) return;
+  if (!rowsContainer || !btn) return;
 
-  Object.keys(goldYearStart).sort().forEach(function (year) {
-    var opt = document.createElement('option');
-    opt.value = year;
-    opt.textContent = year + ' başı';
-    yearSelect.appendChild(opt);
-  });
-  yearSelect.value = '2016';
+  var rowCount = 0;
 
   function formatTL(n) {
     return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
   }
-
   function formatPct(n) {
     return n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  }
+  function formatQty(n, unit) {
+    return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + unit;
   }
 
   function showMessage(text) {
     message.textContent = text;
     message.hidden = false;
     resultBox.classList.add('calc-result-dim');
+    breakdown.innerHTML = '';
   }
-
   function clearMessage() {
     message.hidden = true;
     message.textContent = '';
     resultBox.classList.remove('calc-result-dim');
   }
 
+  function populateYears(select, asset) {
+    select.innerHTML = '';
+    Object.keys(asset.yearStart).sort().forEach(function (year) {
+      var opt = document.createElement('option');
+      opt.value = year;
+      opt.textContent = year + ' başı';
+      select.appendChild(opt);
+    });
+  }
+
+  function createRow(defaultAsset) {
+    rowCount++;
+    var row = document.createElement('div');
+    row.className = 'calc-row';
+    row.setAttribute('data-row', '');
+
+    var assetSelect = document.createElement('select');
+    assetSelect.className = 'calc-row-asset';
+    assetSelect.setAttribute('aria-label', 'Varlık');
+    Object.keys(assetData).forEach(function (key) {
+      var opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = assetData[key].label;
+      assetSelect.appendChild(opt);
+    });
+    var hisseOpt = document.createElement('option');
+    hisseOpt.value = 'hisse';
+    hisseOpt.textContent = 'Katılım hisseleri — yakında';
+    hisseOpt.disabled = true;
+    assetSelect.appendChild(hisseOpt);
+    assetSelect.value = defaultAsset || 'altin';
+
+    var yearSelect = document.createElement('select');
+    yearSelect.className = 'calc-row-year';
+    yearSelect.setAttribute('aria-label', 'Alım yılı');
+
+    var amountInput = document.createElement('input');
+    amountInput.type = 'number';
+    amountInput.className = 'calc-row-amount';
+    amountInput.min = '0.01';
+    amountInput.step = 'any';
+
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'calc-row-remove';
+    removeBtn.setAttribute('aria-label', 'Satırı kaldır');
+    removeBtn.textContent = '×';
+
+    function syncUnit() {
+      var asset = assetData[assetSelect.value];
+      if (asset) {
+        amountInput.placeholder = asset.unitLabel;
+        populateYears(yearSelect, asset);
+      }
+    }
+    assetSelect.addEventListener('change', syncUnit);
+    syncUnit();
+
+    removeBtn.addEventListener('click', function () {
+      if (rowsContainer.children.length <= 1) return;
+      row.remove();
+      updateRemoveButtons();
+    });
+
+    row.appendChild(assetSelect);
+    row.appendChild(yearSelect);
+    row.appendChild(amountInput);
+    row.appendChild(removeBtn);
+    return row;
+  }
+
+  function updateRemoveButtons() {
+    var onlyOne = rowsContainer.children.length <= 1;
+    rowsContainer.querySelectorAll('.calc-row-remove').forEach(function (b) {
+      b.disabled = onlyOne;
+    });
+  }
+
+  function addRow(defaultAsset) {
+    rowsContainer.appendChild(createRow(defaultAsset));
+    updateRemoveButtons();
+  }
+
+  addRow('altin');
+  rowsContainer.querySelector('.calc-row-amount').value = 1000;
+
+  addRowBtn.addEventListener('click', function () { addRow('altin'); });
+
   function calculate() {
-    if (assetSelect && assetSelect.value !== 'altin') {
-      showMessage('Katılım hisseleri için hesaplayıcı henüz eklenmedi — ajuste (bedelsiz sermaye artırımı düzeltmeli) bir veri kaynağı bulunduğunda eklenecek.');
-      return;
-    }
+    var rows = Array.prototype.slice.call(rowsContainer.querySelectorAll('.calc-row'));
+    var entries = [];
 
-    var year = yearSelect.value;
-    var amount = parseFloat(amountInput.value);
+    for (var i = 0; i < rows.length; i++) {
+      var assetKey = rows[i].querySelector('.calc-row-asset').value;
+      var year = rows[i].querySelector('.calc-row-year').value;
+      var amount = parseFloat(rows[i].querySelector('.calc-row-amount').value);
 
-    if (isNaN(amount) || amount <= 0) {
-      showMessage('Lütfen sıfırdan büyük, geçerli bir TL tutarı girin.');
-      return;
-    }
-    if (!goldYearStart[year]) {
-      showMessage('Lütfen listeden bir yıl seçin.');
-      return;
+      if (assetKey === 'hisse') {
+        showMessage('Katılım hisseleri için hesaplayıcı henüz eklenmedi — ajuste (bedelsiz sermaye artırımı düzeltmeli) bir veri kaynağı bulunduğunda eklenecek. Lütfen o satırı Gram Altın veya Çeyrek Altın olarak değiştirin ya da kaldırın.');
+        return;
+      }
+      if (isNaN(amount) || amount <= 0) {
+        showMessage('Lütfen her satır için sıfırdan büyük, geçerli bir değer girin.');
+        return;
+      }
+      var asset = assetData[assetKey];
+      if (!asset || !asset.yearStart[year]) {
+        showMessage('Lütfen her satır için listeden bir yıl seçin.');
+        return;
+      }
+
+      var priceThen = asset.yearStart[year];
+      var qty, cost;
+      if (asset.unit === 'TL') {
+        cost = amount;
+        qty = amount / priceThen;
+      } else {
+        qty = amount;
+        cost = amount * priceThen;
+      }
+      var valueNow = qty * asset.currentPrice;
+
+      entries.push({
+        label: asset.label, year: year, qty: qty, unit: asset.unit === 'TL' ? 'gram' : 'adet',
+        cost: cost, valueNow: valueNow
+      });
     }
 
     clearMessage();
 
-    var priceThen = goldYearStart[year];
-    var grams = amount / priceThen;
-    var valueNow = grams * goldCurrentPrice;
-    var profit = valueNow - amount;
-    var profitPct = (profit / amount) * 100;
+    var totalCost = 0, totalValue = 0;
+    breakdown.innerHTML = '';
+    entries.forEach(function (e) {
+      totalCost += e.cost;
+      totalValue += e.valueNow;
+      var profit = e.valueNow - e.cost;
+      var row = document.createElement('div');
+      row.className = 'calc-breakdown-row';
+      row.innerHTML = '<span>' + e.year + ' · ' + e.label + ' (' + formatQty(e.qty, e.unit) + ')</span>' +
+        '<span class="' + (profit < 0 ? 'negative' : '') + '">' + (profit >= 0 ? '+' : '') + formatTL(profit) + '</span>';
+      breakdown.appendChild(row);
+    });
 
-    outGrams.textContent = grams.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' gram';
-    outValue.textContent = formatTL(valueNow);
-    outProfit.textContent = (profit >= 0 ? '+' : '') + formatTL(profit) + ' (' + (profitPct >= 0 ? '+' : '') + formatPct(profitPct) + ')';
-    outProfit.classList.toggle('negative', profit < 0);
+    var totalProfit = totalValue - totalCost;
+    var totalPct = totalCost > 0 ? (totalProfit / totalCost) * 100 : 0;
+
+    outCost.textContent = formatTL(totalCost);
+    outValue.textContent = formatTL(totalValue);
+    outProfit.textContent = (totalProfit >= 0 ? '+' : '') + formatTL(totalProfit) + ' (' + (totalPct >= 0 ? '+' : '') + formatPct(totalPct) + ')';
+    outProfit.classList.toggle('negative', totalProfit < 0);
   }
 
   btn.addEventListener('click', calculate);
-
-  var presets = document.querySelectorAll('.calc-preset');
-  presets.forEach(function (p) {
-    p.addEventListener('click', function () {
-      amountInput.value = p.getAttribute('data-amount');
-      presets.forEach(function (o) { o.classList.remove('active'); });
-      p.classList.add('active');
-      calculate();
-    });
-  });
-
   calculate();
 })();
 

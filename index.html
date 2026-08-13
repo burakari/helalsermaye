@@ -260,51 +260,36 @@
     <div class="wrap">
       <p class="section-eyebrow">HESAPLAYICI</p>
       <h2 class="section-title">Geçmişe dönük getiri hesaplayıcı.</h2>
-      <p class="section-lede">Belirli bir yılda kapsamımızdaki bir varlığa yatırdığınız tutarın bugün ne olacağını görün. Yalnızca geçmişe bakar; "şimdi alın" demez ve kişiye özel bir öneri içermez — genel bir bilgilendirme aracıdır.</p>
+      <p class="section-lede">Farklı yıllarda, farklı varlıklara yaptığınız alımları alt alta ekleyin — toplamda bugün ne olacağını tek seferde görün. Yalnızca geçmişe bakar; "şimdi alın" demez ve kişiye özel bir öneri içermez.</p>
 
       <div class="calc-card" data-reveal>
-        <div class="calc-form">
-          <div class="calc-field">
-            <label for="calc-asset">Varlık</label>
-            <select id="calc-asset">
-              <option value="altin">Gram Altın</option>
-              <option value="hisse" disabled>Katılım hisseleri — yakında</option>
-            </select>
-          </div>
-          <div class="calc-field">
-            <label for="calc-year">Alım yılı (yıl başı fiyatı)</label>
-            <select id="calc-year"></select>
-          </div>
-          <div class="calc-field">
-            <label for="calc-amount">Tutar (TL)</label>
-            <input type="number" id="calc-amount" value="1000" min="1" step="1">
-            <div class="calc-presets">
-              <button type="button" class="calc-preset" data-amount="100">100</button>
-              <button type="button" class="calc-preset" data-amount="1000">1.000</button>
-              <button type="button" class="calc-preset" data-amount="10000">10.000</button>
-            </div>
-          </div>
-          <button id="calc-btn" class="btn btn-solid">Hesapla</button>
+        <div id="calc-rows" class="calc-rows"></div>
+
+        <div class="calc-row-actions">
+          <button type="button" id="calc-add-row" class="btn btn-text">+ Varlık ekle</button>
+          <button id="calc-btn" class="btn btn-solid">Toplamı Hesapla</button>
         </div>
 
         <p id="calc-message" class="calc-message" role="alert" hidden></p>
 
+        <div id="calc-breakdown" class="calc-breakdown"></div>
+
         <div class="calc-result" id="calc-result">
           <div class="calc-result-row">
-            <span>O tarihte alınan miktar</span>
-            <strong id="calc-out-grams">—</strong>
+            <span>Toplam maliyet</span>
+            <strong id="calc-out-cost">—</strong>
           </div>
           <div class="calc-result-row">
-            <span>Bugünkü karşılığı</span>
+            <span>Bugünkü toplam karşılık</span>
             <strong id="calc-out-value">—</strong>
           </div>
           <div class="calc-result-row calc-result-highlight">
-            <span>Kâr / zarar</span>
+            <span>Toplam kâr / zarar</span>
             <strong id="calc-out-profit">—</strong>
           </div>
         </div>
 
-        <p class="calc-footnote">Kaynak: piyasadetay.com Gram Altın Arşivi, veriler 12.08.2026 itibarıyla güncel fiyatla karşılaştırılır. Kuyumcu/banka alış-satış makası bu hesaba dahil değildir. Bu araç geçmiş dönem karşılaştırması sunar; yatırım tavsiyesi değildir ve gelecekteki getiriyi garanti etmez.</p>
+        <p class="calc-footnote">Kaynak: piyasadetay.com Gram Altın ve Çeyrek Altın Arşivi (2013–2026), 13.08.2026 itibarıyla güncel fiyatla karşılaştırılır. Kuyumcu/banka alış-satış makası bu hesaba dahil değildir. Katılım hisseleri, bedelsiz sermaye artırımına göre ajuste edilmiş güvenilir bir veri kaynağı bulunana kadar eklenmedi — yanlış getiri göstermemek için. Bu araç geçmiş dönem karşılaştırması sunar; yatırım tavsiyesi değildir ve gelecekteki getiriyi garanti etmez.</p>
       </div>
     </div>
   </section>
