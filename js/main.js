@@ -1,3 +1,31 @@
+// Çerez onayı (KVKK/GDPR — Google Consent Mode)
+(function initCookieConsent() {
+  var banner = document.getElementById('cookie-banner');
+  var acceptBtn = document.getElementById('cookie-accept');
+  var rejectBtn = document.getElementById('cookie-reject');
+  if (!banner || !acceptBtn || !rejectBtn || typeof window.gtag !== 'function') return;
+
+  var stored = null;
+  try { stored = localStorage.getItem('cookie_consent'); } catch (e) { /* localStorage kapalı olabilir */ }
+
+  if (stored === 'granted') {
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+  } else if (stored !== 'denied') {
+    banner.hidden = false;
+  }
+
+  acceptBtn.addEventListener('click', function () {
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+    try { localStorage.setItem('cookie_consent', 'granted'); } catch (e) {}
+    banner.hidden = true;
+  });
+
+  rejectBtn.addEventListener('click', function () {
+    try { localStorage.setItem('cookie_consent', 'denied'); } catch (e) {}
+    banner.hidden = true;
+  });
+})();
+
 // Mobil hamburger menü
 (function initMobileMenu() {
   var toggle = document.getElementById('menu-toggle');
@@ -36,9 +64,12 @@ var goldYearStart = {
 var goldCurrentPrice = 6775.15; // 12.08.2026 arşiv fiyatı
 
 (function initCalculator() {
+  var assetSelect = document.getElementById('calc-asset');
   var yearSelect = document.getElementById('calc-year');
   var amountInput = document.getElementById('calc-amount');
   var btn = document.getElementById('calc-btn');
+  var message = document.getElementById('calc-message');
+  var resultBox = document.getElementById('calc-result');
   var outGrams = document.getElementById('calc-out-grams');
   var outValue = document.getElementById('calc-out-value');
   var outProfit = document.getElementById('calc-out-profit');
@@ -57,10 +88,41 @@ var goldCurrentPrice = 6775.15; // 12.08.2026 arşiv fiyatı
     return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
   }
 
+  function formatPct(n) {
+    return n.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%';
+  }
+
+  function showMessage(text) {
+    message.textContent = text;
+    message.hidden = false;
+    resultBox.classList.add('calc-result-dim');
+  }
+
+  function clearMessage() {
+    message.hidden = true;
+    message.textContent = '';
+    resultBox.classList.remove('calc-result-dim');
+  }
+
   function calculate() {
+    if (assetSelect && assetSelect.value !== 'altin') {
+      showMessage('Katılım hisseleri için hesaplayıcı henüz eklenmedi — ajuste (bedelsiz sermaye artırımı düzeltmeli) bir veri kaynağı bulunduğunda eklenecek.');
+      return;
+    }
+
     var year = yearSelect.value;
     var amount = parseFloat(amountInput.value);
-    if (!amount || amount <= 0 || !goldYearStart[year]) return;
+
+    if (isNaN(amount) || amount <= 0) {
+      showMessage('Lütfen sıfırdan büyük, geçerli bir TL tutarı girin.');
+      return;
+    }
+    if (!goldYearStart[year]) {
+      showMessage('Lütfen listeden bir yıl seçin.');
+      return;
+    }
+
+    clearMessage();
 
     var priceThen = goldYearStart[year];
     var grams = amount / priceThen;
@@ -70,7 +132,7 @@ var goldCurrentPrice = 6775.15; // 12.08.2026 arşiv fiyatı
 
     outGrams.textContent = grams.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' gram';
     outValue.textContent = formatTL(valueNow);
-    outProfit.textContent = (profit >= 0 ? '+' : '') + formatTL(profit) + ' (' + (profitPct >= 0 ? '+' : '') + profitPct.toFixed(1) + '%)';
+    outProfit.textContent = (profit >= 0 ? '+' : '') + formatTL(profit) + ' (' + (profitPct >= 0 ? '+' : '') + formatPct(profitPct) + ')';
     outProfit.classList.toggle('negative', profit < 0);
   }
 
@@ -133,7 +195,7 @@ if ('IntersectionObserver' in window) {
         }
       });
     },
-    { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+    { threshold: 0.01, rootMargin: '0px 0px 200px 0px' }
   );
   revealTargets.forEach(function (el) { io.observe(el); });
 } else {

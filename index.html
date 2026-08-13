@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Helal Sermaye | BIST Katılım Endeksi Hisseleri & Gram Altın Getiri Hesaplayıcı</title>
 <meta name="description" content="BIST Katılım Endeksi'ndeki hisseleri kaynağıyla birlikte inceleyin, gram altının geçmişteki getirisini hesaplayın ve helal yatırım kriterlerini öğrenin. Bağımsız, tavsiye niteliği taşımayan bilgilendirme kaynağı.">
-<link rel="canonical" href="https://www.helalsermaye.com/">
+<link rel="canonical" href="https://helalsermaye.com/">
 <meta name="robots" content="index, follow">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Helal Sermaye">
 <meta property="og:title" content="Helal Sermaye | BIST Katılım Endeksi Hisseleri & Gram Altın Getiri Hesaplayıcı">
 <meta property="og:description" content="BIST Katılım Endeksi'ndeki hisseleri kaynağıyla birlikte inceleyin, gram altının geçmişteki getirisini hesaplayın ve helal yatırım kriterlerini öğrenin.">
-<meta property="og:url" content="https://www.helalsermaye.com/">
+<meta property="og:url" content="https://helalsermaye.com/">
 <meta property="og:locale" content="tr_TR">
 <!-- og:image eklemek için bir logo/kapak görseli hazırlandığında buraya "og:image" satırı eklenmeli -->
 
@@ -33,7 +34,7 @@
   "@context": "https://schema.org",
   "@type": "WebSite",
   "name": "Helal Sermaye",
-  "url": "https://www.helalsermaye.com/",
+  "url": "https://helalsermaye.com/",
   "inLanguage": "tr",
   "description": "BIST Katılım Endeksi'ndeki hisseleri kaynağıyla birlikte inceleyen, gram altın getiri hesaplayıcısı sunan bağımsız bilgilendirme kaynağı."
 }
@@ -69,19 +70,32 @@
 }
 </script>
 
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0H3D8GSPZ5"></script>
+<!-- Google tag (gtag.js) — KVKK/GDPR: analytics_storage varsayılan olarak reddedilir, kullanıcı banner'dan onay verene kadar veri işlenmez -->
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    'analytics_storage': 'denied',
+    'ad_storage': 'denied'
+  });
   gtag('js', new Date());
-
   gtag('config', 'G-0H3D8GSPZ5');
 </script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0H3D8GSPZ5"></script>
 </head>
 <body>
 
 <div class="grain"></div>
+
+<div id="cookie-banner" class="cookie-banner" hidden>
+  <div class="cookie-banner-inner">
+    <p>Bu site, ziyaret istatistiklerini ölçmek için çerezler kullanır. "Kabul Et" demeniz durumunda yalnızca anonim, toplu ziyaret verisi (Google Analytics) işlenir.</p>
+    <div class="cookie-banner-actions">
+      <button id="cookie-reject" class="btn btn-ghost">Reddet</button>
+      <button id="cookie-accept" class="btn btn-solid">Kabul Et</button>
+    </div>
+  </div>
+</div>
 
 <header class="site-header">
   <div class="wrap header-inner">
@@ -221,27 +235,23 @@
       <h2 class="section-title">Erişim için önerilen platformlar.</h2>
       <p class="section-lede">Bu kurumlar yalnızca BIST hisse alım-satımına erişim sağladığı için listelenir — bir dini onay değildir. Sunulan diğer ürünler (kredi, kart, faizli mevduat vb.) bu önerinin kapsamı dışındadır.</p>
 
+      <!-- GELİŞTİRİCİ NOTU (yayında görünmez): QNB Invest ve Midas linkleri şu an kurumların genel ana sayfasına gidiyor.
+           Burak, ilgili kurumun ortaklık/affiliate programına kaydolduğunda bu iki href değerini kendi referans linkleriyle değiştirmeli.
+           Üçüncü bir "katılım bankacılığı" kartı, gerçek bir kurum onaylanana kadar bilinçli olarak eklenmedi. -->
       <div class="scope-grid">
-        <article class="scope-card">
+        <a class="scope-card scope-card-link" href="https://www.qnbinvest.com.tr/" target="_blank" rel="noopener">
           <div class="scope-stamp">ERİŞİM İÇİN</div>
           <p class="scope-cat">ARACI KURUM</p>
-          <h3>QNB Invest</h3>
+          <h3>QNB Invest ↗</h3>
           <p class="scope-note">Kapsam: BIST hisse alım-satımı ve halka arz erişimi. Vadeli işlem/opsiyon ve kredili işlem ürünleri bu önerinin dışındadır.</p>
-        </article>
-        <article class="scope-card">
+        </a>
+        <a class="scope-card scope-card-link" href="https://www.getmidas.com/" target="_blank" rel="noopener">
           <div class="scope-stamp">ERİŞİM İÇİN</div>
           <p class="scope-cat">ARACI KURUM</p>
-          <h3>Midas</h3>
+          <h3>Midas ↗</h3>
           <p class="scope-note">Kapsam: BIST hisse alım-satımı. Yurt dışı hisse/ETF erişimi ve döviz bazlı ürünler bu önerinin dışındadır.</p>
-        </article>
-        <article class="scope-card">
-          <div class="scope-stamp">SINIRLI</div>
-          <p class="scope-cat">KATILIM BANKACILIĞI</p>
-          <h3>[Katılım bankası adı buraya]</h3>
-          <p class="scope-note">Kapsam: kâr-zarar ortaklığı esaslı fon toplama ürünleri. Kart/ödeme ürünleri bu tarama kapsamının dışındadır — yayına almadan önce senin onayınla değişecek.</p>
-        </article>
+        </a>
       </div>
-      <p class="scope-footnote">QNB Invest ve Midas, halihazırda faaliyette olan gerçek aracı kurumlardır — buraya yalnızca "BIST hissesi alım-satımı sunuyor" bilgisiyle eklendi. Referans/affiliate bağlantısı eklemeden önce ilgili kurumun ortaklık programına resmi olarak kaydolman ve linkleri kendi hesabınla değiştirmen gerekiyor — şu anki bağlantılar genel/taslak niteliğindedir.</p>
     </div>
   </section>
 
@@ -276,6 +286,8 @@
           </div>
           <button id="calc-btn" class="btn btn-solid">Hesapla</button>
         </div>
+
+        <p id="calc-message" class="calc-message" role="alert" hidden></p>
 
         <div class="calc-result" id="calc-result">
           <div class="calc-result-row">
@@ -401,12 +413,16 @@
       <span class="brand-mark">﷼</span>
       <span class="brand-word">Helal<em>Sermaye</em></span>
     </div>
+    <!-- GELİŞTİRİCİ NOTU (yayında görünmez): iletisim@helalsermaye.com yer tutucudur.
+         Burak'ın bu kutuyu (Google Workspace / alan adı sağlayıcısı üzerinden) gerçekten kurması,
+         ya da tercih ettiği başka bir adresle bu satırı değiştirmesi gerekiyor. -->
     <nav class="footer-nav">
       <a href="#metodoloji">Metodoloji</a>
       <a href="#kapsam">Kapsam</a>
       <a href="#hesaplayici">Hesaplayıcı</a>
       <a href="#kaynaklar">Kaynaklar</a>
       <a href="#sss">SSS</a>
+      <a href="mailto:iletisim@helalsermaye.com">İletişim</a>
     </nav>
     <p class="footer-note">Bağımsız bilgilendirme kaynağıdır · Yatırım tavsiyesi ve fetva niteliği taşımaz</p>
   </div>
