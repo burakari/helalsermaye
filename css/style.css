@@ -62,6 +62,7 @@ em{ font-style:italic; color:var(--green); }
   font-family:var(--font-body); font-weight:500; font-size:14.5px;
   padding:12px 22px; border-radius:3px;
   border:1px solid transparent; cursor:pointer;
+  background:none; appearance:none; -webkit-appearance:none; -moz-appearance:none;
   transition:all .2s ease;
 }
 .btn-solid{ background:var(--green-deep); color:var(--bg); }

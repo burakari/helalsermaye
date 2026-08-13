@@ -165,6 +165,7 @@ var assetData = {
       if (asset) {
         amountInput.placeholder = asset.unitLabel;
         populateYears(yearSelect, asset);
+        if (asset.yearStart['2018']) yearSelect.value = '2018';
       }
     }
     assetSelect.addEventListener('change', syncUnit);
