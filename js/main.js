@@ -62,8 +62,11 @@ function loadClarity() {
 // Getiri hesaplayıcı — Kaynak: piyasadetay.com Gram Altın ve Çeyrek Altın Arşivi (13.08.2026 itibarıyla)
 // Not: 2013-2015 gram altın değerleri, piyasadetay'ın kendi belgelediği "1,608 gram çeyrek altın kabulü"
 // yöntemiyle (çeyrek altın / 1,608) türetildi — 2016+ için iki kaynak zaten birebir örtüşüyor (doğrulandı).
+// Hisseler (ASELS/TUPRS/BIMAS/EREGL): Kaynak bullsyatirim.com (SPK lisanslı aracı kurum), "Düzeltilmiş Fiyatlar"
+// (bölünme/bedelsiz-ajuste) esaslı, sitenin kendi yayımladığı 1/2/3/4/5 yıllık getiri yüzdeleri — 14.08.2026 itibarıyla.
 var assetData = {
   altin: {
+    type: 'price',
     label: 'Gram Altın',
     unit: 'TL',
     unitLabel: 'Tutar (TL)',
@@ -75,6 +78,7 @@ var assetData = {
     }
   },
   ceyrek: {
+    type: 'price',
     label: 'Çeyrek Altın',
     unit: 'adet',
     unitLabel: 'Adet',
@@ -84,6 +88,22 @@ var assetData = {
       2018: 257.07, 2019: 350.45, 2020: 466.89, 2021: 730.19, 2022: 1266.82,
       2023: 1762.48, 2024: 3153.66, 2025: 4798.88, 2026: 9664.88
     }
+  },
+  asels: {
+    type: 'pct', label: 'ASELS (Aselsan)', unit: 'TL', unitLabel: 'Tutar (TL)',
+    changes: { 1: 128.23, 2: 575.29, 3: 885.73, 4: 3099.36, 5: 5013.26 }
+  },
+  tuprs: {
+    type: 'pct', label: 'TUPRS (Tüpraş)', unit: 'TL', unitLabel: 'Tutar (TL)',
+    changes: { 1: 144.76, 2: 180.25, 3: 333.85, 4: 1200.90, 5: 3617.77 }
+  },
+  bimas: {
+    type: 'pct', label: 'BIMAS (BİM)', unit: 'TL', unitLabel: 'Tutar (TL)',
+    changes: { 1: 44.25, 2: 36.49, 3: 202.99, 4: 649.62, 5: 1115.97 }
+  },
+  eregl: {
+    type: 'pct', label: 'EREGL (Ereğli Demir Çelik)', unit: 'TL', unitLabel: 'Tutar (TL)',
+    changes: { 1: 37.18, 2: 55.35, 3: 86.31, 4: 178.12, 5: 347.09 }
   }
 };
 
@@ -126,12 +146,21 @@ var assetData = {
 
   function populateYears(select, asset) {
     select.innerHTML = '';
-    Object.keys(asset.yearStart).sort().forEach(function (year) {
-      var opt = document.createElement('option');
-      opt.value = year;
-      opt.textContent = year + ' başı';
-      select.appendChild(opt);
-    });
+    if (asset.type === 'pct') {
+      Object.keys(asset.changes).sort(function (a, b) { return a - b; }).forEach(function (n) {
+        var opt = document.createElement('option');
+        opt.value = n;
+        opt.textContent = n + ' yıl önce';
+        select.appendChild(opt);
+      });
+    } else {
+      Object.keys(asset.yearStart).sort().forEach(function (year) {
+        var opt = document.createElement('option');
+        opt.value = year;
+        opt.textContent = year + ' başı';
+        select.appendChild(opt);
+      });
+    }
   }
 
   function createRow(defaultAsset) {
@@ -149,11 +178,6 @@ var assetData = {
       opt.textContent = assetData[key].label;
       assetSelect.appendChild(opt);
     });
-    var hisseOpt = document.createElement('option');
-    hisseOpt.value = 'hisse';
-    hisseOpt.textContent = 'Katılım hisseleri — yakında';
-    hisseOpt.disabled = true;
-    assetSelect.appendChild(hisseOpt);
     assetSelect.value = defaultAsset || 'altin';
 
     var yearSelect = document.createElement('select');
@@ -177,7 +201,7 @@ var assetData = {
       if (asset) {
         amountInput.placeholder = asset.unitLabel;
         populateYears(yearSelect, asset);
-        if (asset.yearStart['2018']) yearSelect.value = '2018';
+        if (asset.type !== 'pct' && asset.yearStart['2018']) yearSelect.value = '2018';
       }
     }
     assetSelect.addEventListener('change', syncUnit);
@@ -222,35 +246,36 @@ var assetData = {
       var year = rows[i].querySelector('.calc-row-year').value;
       var amount = parseFloat(rows[i].querySelector('.calc-row-amount').value);
 
-      if (assetKey === 'hisse') {
-        showMessage('Katılım hisseleri için hesaplayıcı henüz eklenmedi — ajuste (bedelsiz sermaye artırımı düzeltmeli) bir veri kaynağı bulunduğunda eklenecek. Lütfen o satırı Gram Altın veya Çeyrek Altın olarak değiştirin ya da kaldırın.');
-        return;
-      }
       if (isNaN(amount) || amount <= 0) {
         showMessage('Lütfen her satır için sıfırdan büyük, geçerli bir değer girin.');
         return;
       }
       var asset = assetData[assetKey];
-      if (!asset || !asset.yearStart[year]) {
-        showMessage('Lütfen her satır için listeden bir yıl seçin.');
+      if (!asset) {
+        showMessage('Lütfen her satır için listeden bir varlık seçin.');
         return;
       }
 
-      var priceThen = asset.yearStart[year];
-      var qty, cost;
-      if (asset.unit === 'TL') {
+      var cost, valueNow, detail, periodLabel;
+      if (asset.type === 'pct') {
+        var pct = asset.changes[year];
+        if (pct === undefined) { showMessage('Lütfen her satır için listeden bir süre seçin.'); return; }
         cost = amount;
-        qty = amount / priceThen;
+        valueNow = amount * (1 + pct / 100);
+        periodLabel = year + ' yıl önce';
+        detail = (pct >= 0 ? '+' : '') + formatPct(pct) + ' getiri';
       } else {
-        qty = amount;
-        cost = amount * priceThen;
+        var priceThen = asset.yearStart[year];
+        if (!priceThen) { showMessage('Lütfen her satır için listeden bir yıl seçin.'); return; }
+        var qty;
+        if (asset.unit === 'TL') { cost = amount; qty = amount / priceThen; }
+        else { qty = amount; cost = amount * priceThen; }
+        valueNow = qty * asset.currentPrice;
+        periodLabel = year + ' başı';
+        detail = formatQty(qty, asset.unit === 'TL' ? 'gram' : 'adet');
       }
-      var valueNow = qty * asset.currentPrice;
 
-      entries.push({
-        label: asset.label, year: year, qty: qty, unit: asset.unit === 'TL' ? 'gram' : 'adet',
-        cost: cost, valueNow: valueNow
-      });
+      entries.push({ label: asset.label, period: periodLabel, detail: detail, cost: cost, valueNow: valueNow });
     }
 
     clearMessage();
@@ -263,7 +288,7 @@ var assetData = {
       var profit = e.valueNow - e.cost;
       var row = document.createElement('div');
       row.className = 'calc-breakdown-row';
-      row.innerHTML = '<span>' + e.year + ' · ' + e.label + ' (' + formatQty(e.qty, e.unit) + ')</span>' +
+      row.innerHTML = '<span>' + e.period + ' · ' + e.label + ' (' + e.detail + ')</span>' +
         '<span class="' + (profit < 0 ? 'negative' : '') + '">' + (profit >= 0 ? '+' : '') + formatTL(profit) + '</span>';
       breakdown.appendChild(row);
     });
