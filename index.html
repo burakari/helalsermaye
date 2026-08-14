@@ -107,6 +107,7 @@
       <a href="#metodoloji">Metodoloji</a>
       <a href="#kapsam">Kapsam</a>
       <a href="#hesaplayici">Hesaplayıcı</a>
+      <a href="#arindirma">Arındırma</a>
       <a href="#kaynaklar">Kaynaklar</a>
       <a href="#sss">SSS</a>
     </nav>
@@ -119,6 +120,7 @@
     <a href="#metodoloji">Metodoloji</a>
     <a href="#kapsam">Kapsam</a>
     <a href="#hesaplayici">Hesaplayıcı</a>
+      <a href="#arindirma">Arındırma</a>
     <a href="#kaynaklar">Kaynaklar</a>
     <a href="#sss">SSS</a>
     <a href="#kapsam" class="btn btn-solid mobile-cta">Taramaya bak</a>
@@ -294,6 +296,66 @@
     </div>
   </section>
 
+  <!-- ARINDIRMA -->
+  <section id="arindirma" class="section">
+    <div class="wrap">
+      <p class="section-eyebrow">ARINDIRMA</p>
+      <h2 class="section-title">Arındırma hesaplayıcı.</h2>
+      <p class="section-lede">Katılım Endeksi'ndeki bir şirket bile genelde küçük bir "mahzurlu gelir" (ör. faiz geliri) barındırır. TKBB standardına göre, elinizdeki payın bu gelirden düşen kısmını hesaplayıp hayır kurumuna bağışlamanız (arındırmanız) öneriliyor. <strong>Mahzurlu gelir oranını biz sizin yerinize uydurmuyoruz</strong> — her şirket için KAP'ın kendi yayımladığı, altı ayda bir güncellenen resmi orana bakmanız gerekiyor; aşağıya o oranı siz giriyorsunuz, hesabı biz yapıyoruz.</p>
+
+      <div class="calc-card" data-reveal>
+        <div class="arindirma-form">
+          <div class="arindirma-field">
+            <label for="ar-hisse">Hisse (bilgi amaçlı)</label>
+            <select id="ar-hisse">
+              <option value="">Seçiniz (opsiyonel)</option>
+              <option>ASELS — Aselsan</option>
+              <option>TUPRS — Tüpraş</option>
+              <option>BIMAS — BİM Mağazalar</option>
+              <option>EREGL — Ereğli Demir Çelik</option>
+              <option>ISDMR — İskenderun Demir Çelik</option>
+              <option>GUBRF — Gübre Fabrikaları</option>
+              <option>ENJSA — Enerjisa Enerji</option>
+              <option>SELEC — Selçuk Ecza Deposu</option>
+              <option>KTLEV — Katılımevim Tasarruf Finansman</option>
+              <option>OZATD — Ozata Denizcilik</option>
+              <option value="diger">Diğer</option>
+            </select>
+          </div>
+          <div class="arindirma-field">
+            <label for="ar-oran">Mahzurlu gelir oranı (%) <span class="arindirma-help">— KAP'tan bulun ↓</span></label>
+            <input type="number" id="ar-oran" placeholder="Örn. 0,56" min="0" max="100" step="any">
+          </div>
+          <div class="arindirma-field">
+            <label for="ar-tutar">Portföy değeriniz (TL)</label>
+            <input type="number" id="ar-tutar" placeholder="Örn. 50000" min="0" step="any">
+          </div>
+          <div class="arindirma-field">
+            <label for="ar-sure">Elde tutma süresi (ay, azami 6)</label>
+            <input type="number" id="ar-sure" placeholder="Örn. 6" min="1" max="6" step="1" value="6">
+          </div>
+          <button id="ar-btn" class="btn btn-solid">Hesapla</button>
+        </div>
+
+        <p id="ar-message" class="calc-message" role="alert" hidden></p>
+
+        <div class="calc-result" id="ar-result">
+          <div class="calc-result-row calc-result-highlight">
+            <span>Arındırılacak (bağışlanacak) tutar</span>
+            <strong id="ar-out">—</strong>
+          </div>
+        </div>
+
+        <details class="report-expand" style="margin-bottom:20px;">
+          <summary>Mahzurlu gelir oranını KAP'ta nasıl bulurum?</summary>
+          <p>kap.org.tr adresine gidin, arama kutusuna hissenin kodunu (ör. ASELS) yazın, şirketin sayfasında "Katılım Finans İlkeleri Bilgi Formu" bildirimini açın. Formdaki <em>"Şirketin Katılım Finans İlkelerine Uygun Olmayan Gelirlerinin Oranı (%)"</em> satırındaki sayı, yukarıya gireceğiniz orandır. Bu form altı ayda bir (yıllık ve ara dönem finansal tablolarla birlikte) güncellenir — en güncel olanına bakın.</p>
+        </details>
+
+        <p class="calc-footnote">Basitleştirilmiş yöntem: Arındırılacak Tutar ≈ Portföy Değeri × Mahzurlu Gelir Oranı × (Elde Tutma Süresi ÷ 6 ay). TKBB'nin tam standardı pay başına mahzurlu gelir üzerinden hesaplar; hassas bir rakam için kendi aracı kurumunuzdan veya bir katılım bankasından teyit almanız önerilir. Bu araç dini bir görüş/fetva değildir, yalnızca hesaplama kolaylığı sağlar.</p>
+      </div>
+    </div>
+  </section>
+
   <!-- KAYNAKLAR -->
   <section id="kaynaklar" class="section">
     <div class="wrap">
@@ -405,6 +467,7 @@
       <a href="#metodoloji">Metodoloji</a>
       <a href="#kapsam">Kapsam</a>
       <a href="#hesaplayici">Hesaplayıcı</a>
+      <a href="#arindirma">Arındırma</a>
       <a href="#kaynaklar">Kaynaklar</a>
       <a href="#sss">SSS</a>
       <a href="mailto:iletisim@helalsermaye.com">İletişim</a>

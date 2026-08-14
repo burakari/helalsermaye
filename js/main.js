@@ -281,6 +281,54 @@ var assetData = {
   calculate();
 })();
 
+// Arındırma hesaplayıcı
+(function initArindirma() {
+  var btn = document.getElementById('ar-btn');
+  var oranInput = document.getElementById('ar-oran');
+  var tutarInput = document.getElementById('ar-tutar');
+  var sureInput = document.getElementById('ar-sure');
+  var message = document.getElementById('ar-message');
+  var resultBox = document.getElementById('ar-result');
+  var out = document.getElementById('ar-out');
+  if (!btn) return;
+
+  function formatTL(n) {
+    return n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' TL';
+  }
+  function showMessage(text) {
+    message.textContent = text;
+    message.hidden = false;
+    resultBox.classList.add('calc-result-dim');
+  }
+  function clearMessage() {
+    message.hidden = true;
+    resultBox.classList.remove('calc-result-dim');
+  }
+
+  btn.addEventListener('click', function () {
+    var oran = parseFloat(oranInput.value);
+    var tutar = parseFloat(tutarInput.value);
+    var sure = parseFloat(sureInput.value);
+
+    if (isNaN(oran) || oran < 0 || oran > 100) {
+      showMessage('Lütfen KAP\'tan bulduğunuz mahzurlu gelir oranını (0-100 arası bir yüzde) girin.');
+      return;
+    }
+    if (isNaN(tutar) || tutar <= 0) {
+      showMessage('Lütfen geçerli bir portföy değeri girin.');
+      return;
+    }
+    if (isNaN(sure) || sure <= 0) {
+      sure = 6;
+    }
+    if (sure > 6) sure = 6;
+
+    clearMessage();
+    var tutarArindirma = tutar * (oran / 100) * (sure / 6);
+    out.textContent = formatTL(tutarArindirma);
+  });
+})();
+
 // FAQ accordion
 document.querySelectorAll('.faq-item').forEach(function (item) {
   var btn = item.querySelector('.faq-q');
