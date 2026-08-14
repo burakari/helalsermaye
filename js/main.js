@@ -1,4 +1,14 @@
-// Çerez onayı (KVKK/GDPR — Google Consent Mode)
+// Microsoft Clarity — yalnızca çerez onayı verildiğinde yüklenir (KVKK)
+function loadClarity() {
+  if (window.clarity) return; // zaten yüklendi
+  (function (c, l, a, r, i, t, y) {
+    c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); };
+    t = l.createElement(r); t.async = 1; t.src = "https://www.clarity.ms/tag/" + i;
+    y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y);
+  })(window, document, "clarity", "script", "y2dg8dtv8b");
+}
+
+// Çerez onayı (KVKK/GDPR — Google Consent Mode + Clarity)
 (function initCookieConsent() {
   var banner = document.getElementById('cookie-banner');
   var acceptBtn = document.getElementById('cookie-accept');
@@ -10,12 +20,14 @@
 
   if (stored === 'granted') {
     gtag('consent', 'update', { analytics_storage: 'granted' });
+    loadClarity();
   } else if (stored !== 'denied') {
     banner.hidden = false;
   }
 
   acceptBtn.addEventListener('click', function () {
     gtag('consent', 'update', { analytics_storage: 'granted' });
+    loadClarity();
     try { localStorage.setItem('cookie_consent', 'granted'); } catch (e) {}
     banner.hidden = true;
   });
