@@ -259,7 +259,7 @@ em{ font-style:italic; color:var(--green); }
   display:grid; grid-template-columns:repeat(5,1fr); gap:16px;
 }
 .stock-chip{
-  position:relative;
+  position:relative; display:block; text-decoration:none; cursor:pointer;
   background:var(--card); border:1px solid var(--border-soft);
   border-radius:6px; padding:22px 18px 20px; text-align:center;
   box-shadow:var(--shadow); transition:transform .2s ease, border-color .2s ease;
