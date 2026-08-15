@@ -362,7 +362,7 @@ em{ font-style:italic; color:var(--green); }
 }
 
 /* ============ REPORTS (kaynaklar) ============ */
-.reports-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.reports-grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:24px; }
 .report-card{
   background:var(--bg-panel-2); border:1px solid var(--border-soft);
   padding:30px; border-radius:6px;
